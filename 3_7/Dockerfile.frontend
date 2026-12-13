@@ -1,0 +1,16 @@
+FROM node:16-alpine
+
+WORKDIR /myapp
+
+COPY code/example-frontend/ .
+
+RUN npm install && \
+    REACT_APP_BACKEND_URL=http://localhost:8080 npm run build && \
+    npm install -g serve && \
+    rm -rf src public node_modules && \
+    adduser -D appuser && \
+    chown -R appuser:appuser /myapp
+
+USER appuser
+
+CMD ["serve", "-s", "-l", "5000", "build"]
